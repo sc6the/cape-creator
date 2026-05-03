@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UAM Cape Creator</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="card">
+    <header>
+      <div class="brand-mark"></div>
+      <div>
+        <h1>Cape Creator</h1>
+        <p>Upload an image, pick a background, export — drop into UniversalAccountManager.</p>
+      </div>
+    </header>
+
+    <section class="step">
+      <label for="file" class="drop" id="drop">
+        <input type="file" id="file" accept="image/png,image/gif,image/apng,.apng" hidden />
+        <div class="drop-icon">⬆</div>
+        <div class="drop-title" id="drop-title">Upload image</div>
+        <div class="drop-sub"   id="drop-sub">PNG · GIF · APNG  ·  drag &amp; drop or click</div>
+      </label>
+    </section>
+
+    <section class="step row-grid">
+      <div>
+        <label class="lbl">Background color</label>
+        <div class="color-row">
+          <input type="color" id="bg-color" value="#0e0f12" />
+          <input type="text"  id="bg-hex"   value="#0e0f12" maxlength="9" />
+        </div>
+      </div>
+      <div class="preview-box">
+        <span class="lbl">Preview · drag to move · scroll to zoom</span>
+        <canvas id="preview" width="352" height="272"></canvas>
+        <span class="muted" id="preview-info">— no image loaded —</span>
+      </div>
+    </section>
+
+    <section class="step actions">
+      <button id="export"    class="btn primary" disabled>⬇ Download cape</button>
+      <button id="to-imgur"  class="btn"         disabled>☁ Upload to Imgur &amp; copy link</button>
+    </section>
+
+    <details class="settings">
+      <summary>Imgur settings</summary>
+      <p class="muted">Get a free Client-ID at <a href="https://api.imgur.com/oauth2/addclient" target="_blank" rel="noopener">api.imgur.com/oauth2/addclient</a> (choose <em>Anonymous usage without user authorization</em>). Saved locally in your browser.</p>
+      <div class="row">
+        <input type="text" id="imgur-id" placeholder="Imgur Client-ID" autocomplete="off" />
+        <button id="imgur-save" class="btn small">Save</button>
+      </div>
+    </details>
+
+    <footer class="muted">
+      Cape body is 22×17 pixels (the canonical Minecraft cape sheet). Output is upscaled to 352×272 — UAM normalizes the rest.
+    </footer>
+  </main>
+
+  <script src="apng.js"></script>
+  <script src="gif.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
