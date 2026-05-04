@@ -1,4 +1,4 @@
-/* UAM Cape Creator — minimal app
+/* GifCapes Cape Creator — minimal app
  *
  * Pipeline:
  *   1. Decode the uploaded file into a list of {rgba, w, h, delayMs} frames
@@ -7,7 +7,7 @@
  *      body, the source is drawn into the FRONT face (16,16)-(176,272)
  *      with a user-controlled (x, y, scale) transform, clipped to that
  *      region so nothing bleeds onto the sides/back.
- *   3. Preview animates with proper per-frame delays.
+ *   3. Preview shows only the FRONT face (160×256); export is still the full sheet.
  *   4. Export PNG (single frame) or APNG (multi-frame).
  */
 (function () {
@@ -25,7 +25,7 @@
 
   const MIN_SCALE = 0.05;
   const MAX_SCALE = 30;
-  // UAM caps animated capes at 60 frames. If a source has more, drop every
+  // Many cape mods cap animated capes at 60 frames. If a source has more, drop every
   // other frame until we're at or under the cap, rolling the dropped frame's
   // delay into the kept neighbor so the animation runs at the same speed.
   const MAX_FRAMES = 60;
@@ -47,6 +47,11 @@
   const imgurSave   = document.getElementById('imgur-save');
 
   const pctx = preview.getContext('2d');
+  // Full 352×272 compose buffer; preview blits only the FRONT rect from here.
+  const sheet = document.createElement('canvas');
+  sheet.width = W;
+  sheet.height = H;
+  const sctx = sheet.getContext('2d');
 
   imgurId.value = localStorage.getItem('uamcc:imgur-id') || '';
 
@@ -133,7 +138,13 @@
       // Use our own GIF parser (gif.js). ImageDecoder isn't reliable across
       // browsers for animated GIFs.
       const { width, height, frames } = GIF.decodeGif(buf);
-      return frames.map(f => ({ rgba: f.rgba, w: width, h: height, delayMs: f.delayMs }));
+      // Long GIFs use a 20ms floor (common decoder behavior, avoids pathological
+      // timing). ≤60 frames keep a 10ms floor so 1 cs (10ms) frames aren't doubled.
+      const minDelay = frames.length <= MAX_FRAMES ? 10 : 20;
+      return frames.map(f => {
+        const raw = f.delayMs <= 0 ? 100 : f.delayMs;
+        return { rgba: f.rgba, w: width, h: height, delayMs: Math.max(minDelay, raw) };
+      });
     }
 
     if (type === 'image/apng' || /\.apng$/i.test(file.name)) {
@@ -222,7 +233,7 @@
       isAnimated   = sourceFrames.length > 1;
       originalName = (file.name || 'cape').replace(/\.[^.]+$/, '');
       if (beforeCount !== sourceFrames.length) {
-        toast(`${beforeCount} frames → ${sourceFrames.length} (UAM limit ${MAX_FRAMES})`, '');
+        toast(`${beforeCount} frames → ${sourceFrames.length} (${MAX_FRAMES}-frame limit)`, '');
       }
 
       // Build offscreen canvases per frame (cached for fast drawImage).
@@ -302,11 +313,12 @@
   function drawPreviewFrame() {
     if (!sourceFrames.length) {
       pctx.fillStyle = `rgb(${bgRgba[0]}, ${bgRgba[1]}, ${bgRgba[2]})`;
-      pctx.fillRect(0, 0, W, H);
+      pctx.fillRect(0, 0, FRONT.w, FRONT.h);
       previewInfo.textContent = '— no image loaded —';
       return;
     }
-    compose(animIdx, pctx);
+    compose(animIdx, sctx);
+    pctx.drawImage(sheet, FRONT.x, FRONT.y, FRONT.w, FRONT.h, 0, 0, FRONT.w, FRONT.h);
     previewInfo.textContent = isAnimated
       ? `${sourceFrames.length} frames · scroll to zoom · drag to move`
       : `static · scroll to zoom · drag to move`;
@@ -341,8 +353,8 @@
   function eventToCanvasPx(ev) {
     const rect = preview.getBoundingClientRect();
     return {
-      x: (ev.clientX - rect.left) / rect.width  * W,
-      y: (ev.clientY - rect.top)  / rect.height * H,
+      x: (ev.clientX - rect.left) / rect.width  * FRONT.w,
+      y: (ev.clientY - rect.top)  / rect.height * FRONT.h,
     };
   }
 
@@ -372,14 +384,14 @@
 
     // Convert cursor → image-space coords so we can keep the point under the
     // cursor anchored as we change scale.
-    const imgX = (p.x - FRONT.x - transform.x) / transform.scale;
-    const imgY = (p.y - FRONT.y - transform.y) / transform.scale;
+    const imgX = (p.x - transform.x) / transform.scale;
+    const imgY = (p.y - transform.y) / transform.scale;
 
     const factor = ev.deltaY < 0 ? 1.15 : 1 / 1.15;
     const newScale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, transform.scale * factor));
 
-    transform.x = p.x - FRONT.x - imgX * newScale;
-    transform.y = p.y - FRONT.y - imgY * newScale;
+    transform.x = p.x - imgX * newScale;
+    transform.y = p.y - imgY * newScale;
     transform.scale = newScale;
     drawPreviewFrame();
     // Touch f to silence unused-var lint when minified.
@@ -461,7 +473,7 @@
       fd.append('image', blob, `cape.${ext}`);
       fd.append('type', 'image');
       fd.append('name',  `cape.${ext}`);
-      fd.append('title', 'UAM cape');
+      fd.append('title', 'GifCapes cape');
       const res = await fetch('https://api.imgur.com/3/image', {
         method: 'POST',
         headers: { 'Authorization': 'Client-ID ' + clientId },

@@ -49,7 +49,9 @@
           const transIdx = bytes[pos++];
           pos += 1; // terminator
           pendingGCE = {
-            delayMs:  Math.max(20, delayCs * 10),
+            // Raw ms (no floor). Sub-20ms delays are common on short GIFs; app.js
+            // applies a per-upload minimum so we don't halve FPS on ≤60-frame GIFs.
+            delayMs:  delayCs * 10,
             transIdx: (flags & 0x01) ? transIdx : -1,
             dispose:  (flags >> 2) & 0x07,
           };

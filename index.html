@@ -3,59 +3,78 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>UAM Cape Creator</title>
+  <title>Cape Creator · GifCapes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="card">
-    <header>
-      <div class="brand-mark"></div>
-      <div>
-        <h1>Cape Creator</h1>
-        <p>Upload an image, pick a background, export — drop into UniversalAccountManager.</p>
-      </div>
+  <nav class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">GifCapes</span>
+      <span class="brand-sub">Cape Creator</span>
+    </div>
+    <a class="topbar-link" href="https://github.com/sc6the/GifCapes" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+
+  <main class="page">
+    <header class="page-header">
+      <h1>Build a custom cape</h1>
+      <p>Upload an image, pick a background, export. Drop the file into your <code>capemod</code> setup or upload it for a shareable link.</p>
     </header>
 
-    <section class="step">
-      <label for="file" class="drop" id="drop">
-        <input type="file" id="file" accept="image/png,image/gif,image/apng,.apng" hidden />
-        <div class="drop-icon">⬆</div>
-        <div class="drop-title" id="drop-title">Upload image</div>
-        <div class="drop-sub"   id="drop-sub">PNG · GIF · APNG  ·  drag &amp; drop or click</div>
-      </label>
-    </section>
+    <div class="grid">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>1. Source image</h2>
+          <span class="hint">PNG · GIF · APNG</span>
+        </div>
+        <label for="file" class="drop" id="drop">
+          <input type="file" id="file" accept="image/png,image/gif,image/apng,.apng" hidden />
+          <div class="drop-title" id="drop-title">Drop a file or click to browse</div>
+          <div class="drop-sub"   id="drop-sub">Static or animated · any aspect ratio</div>
+        </label>
 
-    <section class="step row-grid">
-      <div>
-        <label class="lbl">Background color</label>
+        <div class="panel-head spacer">
+          <h2>2. Background</h2>
+          <span class="hint">Filled behind transparent pixels</span>
+        </div>
         <div class="color-row">
           <input type="color" id="bg-color" value="#0e0f12" />
-          <input type="text"  id="bg-hex"   value="#0e0f12" maxlength="9" />
+          <input type="text"  id="bg-hex"   value="#0e0f12" maxlength="9" spellcheck="false" />
         </div>
-      </div>
-      <div class="preview-box">
-        <span class="lbl">Preview · drag to move · scroll to zoom</span>
-        <canvas id="preview" width="352" height="272"></canvas>
-        <span class="muted" id="preview-info">— no image loaded —</span>
-      </div>
-    </section>
+      </section>
 
-    <section class="step actions">
-      <button id="export"    class="btn primary" disabled>⬇ Download cape</button>
-      <button id="to-imgur"  class="btn"         disabled>☁ Upload to Imgur &amp; copy link</button>
-    </section>
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Preview</h2>
+          <span class="hint">Front only · drag to move · scroll to zoom</span>
+        </div>
+        <div class="preview-wrap">
+          <canvas id="preview" width="160" height="256"></canvas>
+        </div>
+        <span class="muted" id="preview-info">No image loaded</span>
+
+        <div class="actions">
+          <button id="export"   class="btn primary" disabled>Download cape</button>
+          <button id="to-imgur" class="btn"         disabled>Upload to Imgur</button>
+        </div>
+      </section>
+    </div>
 
     <details class="settings">
-      <summary>Imgur settings</summary>
+      <summary>Imgur upload settings</summary>
       <p class="muted">Get a free Client-ID at <a href="https://api.imgur.com/oauth2/addclient" target="_blank" rel="noopener">api.imgur.com/oauth2/addclient</a> (choose <em>Anonymous usage without user authorization</em>). Saved locally in your browser.</p>
       <div class="row">
-        <input type="text" id="imgur-id" placeholder="Imgur Client-ID" autocomplete="off" />
+        <input type="text" id="imgur-id" placeholder="Imgur Client-ID" autocomplete="off" spellcheck="false" />
         <button id="imgur-save" class="btn small">Save</button>
       </div>
     </details>
 
-    <footer class="muted">
-      Cape body is 22×17 pixels (the canonical Minecraft cape sheet). Output is upscaled to 352×272 — UAM normalizes the rest.
+    <footer class="page-footer">
+      Cape body is <strong>22×17</strong> pixels — the canonical Minecraft cape sheet. Output is upscaled to <strong>352×272</strong>; GifCapes normalizes the rest.
     </footer>
   </main>
 
